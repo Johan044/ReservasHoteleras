@@ -1,0 +1,52 @@
+INSERT INTO tipos_habitacion (nombre, capacidad_maxima, tarifa_noche) VALUES ('Tarifa inválida', 2, -100);
+psql:/home/user/ReservasHoteleras/sql/pruebas/restricciones.sql:8: ERROR:  new row for relation "tipos_habitacion" violates check constraint "ck_tarifa"
+DETAIL:  Failing row contains (8, Tarifa inválida, 2, -100.00).
+INSERT INTO tipos_habitacion (nombre, capacidad_maxima, tarifa_noche) VALUES ('Dormitorio', 8, 100000);
+psql:/home/user/ReservasHoteleras/sql/pruebas/restricciones.sql:11: ERROR:  new row for relation "tipos_habitacion" violates check constraint "ck_capacidad"
+DETAIL:  Failing row contains (9, Dormitorio, 8, 100000.00).
+INSERT INTO reservas (id_huesped, fecha_entrada, fecha_salida, cantidad_personas)
+VALUES (1, '2027-05-10', '2027-05-08', 1);
+psql:/home/user/ReservasHoteleras/sql/pruebas/restricciones.sql:15: ERROR:  new row for relation "reservas" violates check constraint "ck_fechas_reserva"
+DETAIL:  Failing row contains (48, 1, 2026-11-29 21:09:41.009353-05, 2027-05-10, 2027-05-08, 1, pendiente, null, null, 0.00).
+UPDATE habitaciones SET estado = 'limpieza' WHERE numero = '101';
+psql:/home/user/ReservasHoteleras/sql/pruebas/restricciones.sql:18: ERROR:  new row for relation "habitaciones" violates check constraint "ck_estado_habitacion"
+DETAIL:  Failing row contains (1, 101, 1, 1, limpieza).
+INSERT INTO habitaciones (numero, piso, id_tipo) VALUES ('999', 9, 99999);
+psql:/home/user/ReservasHoteleras/sql/pruebas/restricciones.sql:21: ERROR:  insert or update on table "habitaciones" violates foreign key constraint "habitaciones_id_tipo_fkey"
+DETAIL:  Key (id_tipo)=(99999) is not present in table "tipos_habitacion".
+INSERT INTO reservas (id_huesped, fecha_entrada, fecha_salida, cantidad_personas)
+VALUES (99999, '2027-05-01', '2027-05-03', 1);
+psql:/home/user/ReservasHoteleras/sql/pruebas/restricciones.sql:25: ERROR:  insert or update on table "reservas" violates foreign key constraint "reservas_id_huesped_fkey"
+DETAIL:  Key (id_huesped)=(99999) is not present in table "huespedes".
+INSERT INTO habitaciones (numero, piso, id_tipo) VALUES ('101', 1, 1);
+psql:/home/user/ReservasHoteleras/sql/pruebas/restricciones.sql:28: ERROR:  duplicate key value violates unique constraint "habitaciones_numero_key"
+DETAIL:  Key (numero)=(101) already exists.
+INSERT INTO huespedes (tipo_documento, numero_documento, nombres, apellidos, correo)
+VALUES ('CC', '1001000001', 'Laura', 'Duplicada', 'otra@correo.com');
+psql:/home/user/ReservasHoteleras/sql/pruebas/restricciones.sql:32: ERROR:  duplicate key value violates unique constraint "uq_huesped_documento"
+DETAIL:  Key (tipo_documento, numero_documento)=(CC, 1001000001) already exists.
+INSERT INTO huespedes (tipo_documento, numero_documento, nombres, apellidos)
+VALUES ('CC', '55555555', 'Sin', 'Correo');
+psql:/home/user/ReservasHoteleras/sql/pruebas/restricciones.sql:36: ERROR:  null value in column "correo" of relation "huespedes" violates not-null constraint
+DETAIL:  Failing row contains (14, CC, 55555555, Sin, Correo, null, null, Colombia).
+DELETE FROM huespedes WHERE id_huesped = 1;
+psql:/home/user/ReservasHoteleras/sql/pruebas/restricciones.sql:39: ERROR:  update or delete on table "huespedes" violates foreign key constraint "reservas_id_huesped_fkey" on table "reservas"
+DETAIL:  Key (id_huesped)=(1) is still referenced from table "reservas".
+INSERT INTO pagos (id_reserva, valor, medio) VALUES (40, 0, 'efectivo');
+psql:/home/user/ReservasHoteleras/sql/pruebas/restricciones.sql:42: ERROR:  new row for relation "pagos" violates check constraint "ck_valor_pago"
+DETAIL:  Failing row contains (67, 40, 2026-11-29 21:09:41.012369-05, 0.00, efectivo, anticipo).
+INSERT INTO consumos (id_estadia, id_servicio, cantidad) VALUES (9999, 1, 1);
+psql:/home/user/ReservasHoteleras/sql/pruebas/restricciones.sql:46: ERROR:  La estadía 9999 no existe
+CONTEXT:  PL/pgSQL function fn_validar_consumo() line 8 at RAISE
+BEGIN;
+BEGIN
+INSERT INTO reservas (id_huesped, fecha_entrada, fecha_salida, cantidad_personas)
+VALUES (1, '2027-06-01', '2027-06-03', 1) RETURNING id_reserva, estado;
+ id_reserva |  estado   
+------------+-----------
+         50 | pendiente
+(1 row)
+
+INSERT 0 1
+ROLLBACK;
+ROLLBACK

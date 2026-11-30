@@ -1,0 +1,7 @@
+[
+  {
+    "status": 400,
+    "body": "{\"status\":400,\"error\":\"Regla de negocio\",\"message\":\"PRUEBA DE ROLLBACK: la reserva 46 ya tenía su cabecera y 1 habitación(es) insertadas; se rechaza la habitación 304 y se revierte todo\",\"path\":\"/api/reservas\"}",
+    "req": "{\"fecha_entrada\":\"2027-02-10\",\"fecha_salida\":\"2027-02-12\",\"cantidad_personas\":2,\"habitaciones\":[21,24],\"id_huesped\":5}"
+  }
+]

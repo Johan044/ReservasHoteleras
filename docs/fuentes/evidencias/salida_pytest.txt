@@ -1,0 +1,46 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /home/user/.venv/bin/python
+rootdir: /home/user/ReservasHoteleras
+plugins: anyio-4.16.0
+collecting ... collected 35 items
+tests/test_crud.py::test_crud_huespedes PASSED                           [  2%]
+tests/test_crud.py::test_crud_tipos_y_habitaciones PASSED                [  5%]
+tests/test_crud.py::test_crud_servicios PASSED                           [  8%]
+tests/test_crud.py::test_crud_pagos PASSED                               [ 11%]
+tests/test_crud.py::test_recurso_inexistente_404[/api/huespedes/99999] PASSED [ 14%]
+tests/test_crud.py::test_recurso_inexistente_404[/api/tipos-habitacion/99999] PASSED [ 17%]
+tests/test_crud.py::test_recurso_inexistente_404[/api/habitaciones/99999] PASSED [ 20%]
+tests/test_crud.py::test_recurso_inexistente_404[/api/servicios/99999] PASSED [ 22%]
+tests/test_crud.py::test_recurso_inexistente_404[/api/pagos/99999] PASSED [ 25%]
+tests/test_crud.py::test_recurso_inexistente_404[/api/reservas/99999] PASSED [ 28%]
+tests/test_crud.py::test_validacion_devuelve_400 PASSED                  [ 31%]
+tests/test_permisos.py::test_app_no_es_superusuario PASSED               [ 34%]
+tests/test_permisos.py::test_recepcionista_no_modifica_tarifas_bd PASSED [ 37%]
+tests/test_permisos.py::test_recepcionista_no_modifica_tarifas_api PASSED [ 40%]
+tests/test_permisos.py::test_gerente_no_inserta_bd PASSED                [ 42%]
+tests/test_permisos.py::test_gerente_no_inserta_api PASSED               [ 45%]
+tests/test_permisos.py::test_app_sin_rol_no_lee_tablas PASSED            [ 48%]
+tests/test_permisos.py::test_huesped_solo_ve_sus_reservas_bd PASSED      [ 51%]
+tests/test_permisos.py::test_huesped_no_consulta_ni_cancela_ajenas_api PASSED [ 54%]
+tests/test_permisos.py::test_huesped_reserva_para_si_mismo PASSED        [ 57%]
+tests/test_permisos.py::test_huesped_no_inserta_reserva_ajena_bd PASSED  [ 60%]
+tests/test_permisos.py::test_sin_sesion_401 PASSED                       [ 62%]
+tests/test_permisos.py::test_login_incorrecto_401 PASSED                 [ 65%]
+tests/test_permisos.py::test_registro_huesped PASSED                     [ 68%]
+tests/test_reservas.py::test_disponibilidad PASSED                       [ 71%]
+tests/test_reservas.py::test_flujo_completo_reserva PASSED               [ 74%]
+tests/test_reservas.py::test_reserva_fechas_cruzadas PASSED              [ 77%]
+tests/test_reservas.py::test_capacidad_insuficiente PASSED               [ 80%]
+tests/test_reservas.py::test_habitacion_en_mantenimiento PASSED          [ 82%]
+tests/test_reservas.py::test_cancelacion_e_historial PASSED              [ 85%]
+tests/test_reservas.py::test_subconsultas_y_reportes PASSED              [ 88%]
+tests/test_transacciones.py::test_rollback_despues_de_escribir PASSED    [ 91%]
+tests/test_transacciones.py::test_trigger_diferido_falla_en_commit PASSED [ 94%]
+tests/test_transacciones.py::test_concurrencia_misma_habitacion PASSED   [ 97%]
+tests/test_transacciones.py::test_repeatable_read_rechazado PASSED       [100%]
+=============================== warnings summary ===============================
+tests/test_crud.py::test_crud_huespedes
+  /home/user/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 35 passed, 1 warning in 3.67s =========================

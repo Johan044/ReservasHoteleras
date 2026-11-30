@@ -1,0 +1,39 @@
+CREATE OR REPLACE FUNCTION fn_prueba_rollback() RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+DECLARE
+    v_detalles INT;
+BEGIN
+    IF NEW.id_habitacion = (SELECT id_habitacion FROM habitaciones WHERE numero = '304') THEN
+        -- Evidencia de que ya habia escrituras dentro de la transaccion
+        SELECT count(*) INTO v_detalles FROM reserva_habitaciones WHERE id_reserva = NEW.id_reserva;
+        RAISE EXCEPTION 'PRUEBA DE ROLLBACK: la reserva % ya tenía su cabecera y % habitación(es) insertadas; se rechaza la habitación 304 y se revierte todo',
+            NEW.id_reserva, v_detalles;
+    END IF;
+    RETURN NEW;
+END $$;
+CREATE FUNCTION
+DROP TRIGGER IF EXISTS trg_prueba_rollback ON reserva_habitaciones;
+psql:/home/user/ReservasHoteleras/sql/pruebas/rollback_preparacion.sql:24: NOTICE:  trigger "trg_prueba_rollback" for relation "reserva_habitaciones" does not exist, skipping
+DROP TRIGGER
+DROP TRIGGER IF EXISTS trg_z_prueba_rollback ON reserva_habitaciones;
+psql:/home/user/ReservasHoteleras/sql/pruebas/rollback_preparacion.sql:27: NOTICE:  trigger "trg_z_prueba_rollback" for relation "reserva_habitaciones" does not exist, skipping
+DROP TRIGGER
+CREATE TRIGGER trg_z_prueba_rollback
+    BEFORE INSERT ON reserva_habitaciones
+    FOR EACH ROW EXECUTE FUNCTION fn_prueba_rollback();
+CREATE TRIGGER
+SELECT (SELECT count(*) FROM reservas)             AS total_reservas,
+       (SELECT count(*) FROM reserva_habitaciones) AS total_detalles,
+       (SELECT max(id_reserva) FROM reservas)      AS ultima_reserva;
+ total_reservas | total_detalles | ultima_reserva 
+----------------+----------------+----------------
+             45 |             50 |             45
+(1 row)
+
+SELECT r.id_reserva, rh.id_habitacion
+FROM reservas r JOIN reserva_habitaciones rh USING (id_reserva)
+WHERE rh.id_habitacion IN (21, 24);
+ id_reserva | id_habitacion 
+------------+---------------
+(0 rows)
+

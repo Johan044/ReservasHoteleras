@@ -1,0 +1,30 @@
+SELECT (SELECT count(*) FROM reservas)             AS total_reservas,
+       (SELECT count(*) FROM reserva_habitaciones) AS total_detalles,
+       (SELECT max(id_reserva) FROM reservas)      AS ultima_reserva;
+ total_reservas | total_detalles | ultima_reserva 
+----------------+----------------+----------------
+             45 |             50 |             45
+(1 row)
+
+SELECT * FROM reservas WHERE id_reserva = 46;
+ id_reserva | id_huesped | fecha_creacion | fecha_entrada | fecha_salida | cantidad_personas | estado | motivo_cancelacion | fecha_cancelacion | total_noches 
+------------+------------+----------------+---------------+--------------+-------------------+--------+--------------------+-------------------+--------------
+(0 rows)
+
+SELECT * FROM reserva_habitaciones WHERE id_reserva = 46;
+ id_reserva | id_habitacion | tarifa_aplicada 
+------------+---------------+-----------------
+(0 rows)
+
+SELECT r.id_reserva, rh.id_habitacion
+FROM reservas r JOIN reserva_habitaciones rh USING (id_reserva)
+WHERE rh.id_habitacion IN (21, 24);
+ id_reserva | id_habitacion 
+------------+---------------
+(0 rows)
+
+SELECT * FROM historial_estado_reserva WHERE id_reserva = 46;
+ id_historial | id_reserva | estado_anterior | estado_nuevo | fecha | usuario_bd 
+--------------+------------+-----------------+--------------+-------+------------
+(0 rows)
+

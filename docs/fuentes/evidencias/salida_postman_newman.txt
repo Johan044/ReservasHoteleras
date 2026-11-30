@@ -1,0 +1,305 @@
+newman
+
+ReservasHoteleras
+
+❏ 0. Autenticación
+↳ Login recepcion
+  POST http://localhost:8000/api/auth/login [200 OK, 461B, 64ms]
+  ✓  HTTP 200
+
+↳ Login admin
+  POST http://localhost:8000/api/auth/login [200 OK, 453B, 47ms]
+  ✓  HTTP 200
+
+↳ Login gerente
+  POST http://localhost:8000/api/auth/login [200 OK, 441B, 51ms]
+  ✓  HTTP 200
+
+↳ Login laura
+  POST http://localhost:8000/api/auth/login [200 OK, 432B, 47ms]
+  ✓  HTTP 200
+
+↳ Usuario actual
+  GET http://localhost:8000/api/auth/me [200 OK, 204B, 2ms]
+  ✓  HTTP 200
+
+↳ Cerrar sesión
+  POST http://localhost:8000/api/auth/logout [200 OK, 273B, 2ms]
+  ✓  HTTP 200
+
+↳ Registro de huésped
+  POST http://localhost:8000/api/auth/registro [201 Created, 458B, 91ms]
+  ✓  HTTP 201
+
+❏ 1. CRUD huéspedes (login recepcion)
+↳ Login recepcion
+  POST http://localhost:8000/api/auth/login [200 OK, 461B, 51ms]
+  ✓  HTTP 200
+
+↳ Listar
+  GET http://localhost:8000/api/huespedes [200 OK, 2.29kB, 11ms]
+  ✓  HTTP 200
+
+↳ Por ID
+  GET http://localhost:8000/api/huespedes/1 [200 OK, 331B, 10ms]
+  ✓  HTTP 200
+
+↳ Crear
+  POST http://localhost:8000/api/huespedes [201 Created, 338B, 12ms]
+  ✓  HTTP 201
+
+↳ Actualizar
+  PUT http://localhost:8000/api/huespedes/12 [200 OK, 333B, 9ms]
+  ✓  HTTP 200
+
+↳ Duplicado (409 UNIQUE)
+  POST http://localhost:8000/api/huespedes [409 Conflict, 316B, 9ms]
+  ✓  HTTP 409
+
+↳ Eliminar con reservas (409 FK)
+  DELETE http://localhost:8000/api/huespedes/1 [409 Conflict, 353B, 9ms]
+  ✓  HTTP 409
+
+↳ Eliminar
+  DELETE http://localhost:8000/api/huespedes/12 [204 No Content, 95B, 9ms]
+  ✓  HTTP 204
+
+↳ Inexistente (404)
+  GET http://localhost:8000/api/huespedes/99999 [404 Not Found, 252B, 9ms]
+  ✓  HTTP 404
+
+↳ Historial de reservas (RF-14)
+  GET http://localhost:8000/api/huespedes/1/reservas [200 OK, 1.76kB, 10ms]
+  ✓  HTTP 200
+
+❏ 2. CRUD catálogo (login admin)
+↳ Login admin
+  POST http://localhost:8000/api/auth/login [200 OK, 453B, 46ms]
+  ✓  HTTP 200
+
+↳ Listar tipos
+  GET http://localhost:8000/api/tipos-habitacion [200 OK, 531B, 10ms]
+  ✓  HTTP 200
+
+↳ Crear tipo
+  POST http://localhost:8000/api/tipos-habitacion [201 Created, 223B, 9ms]
+  ✓  HTTP 201
+
+↳ Modificar tarifa (RF-04)
+  PUT http://localhost:8000/api/tipos-habitacion/6 [200 OK, 218B, 9ms]
+  ✓  HTTP 200
+
+↳ Tarifa en cero (409 CHECK RN-05)
+  PUT http://localhost:8000/api/tipos-habitacion/6 [409 Conflict, 299B, 8ms]
+  ✓  HTTP 409
+
+↳ Crear habitación
+  POST http://localhost:8000/api/habitaciones [201 Created, 222B, 9ms]
+  ✓  HTTP 201
+
+↳ Habitación a mantenimiento (RF-05)
+  PUT http://localhost:8000/api/habitaciones/25 [200 OK, 220B, 10ms]
+  ✓  HTTP 200
+
+↳ Eliminar habitación
+  DELETE http://localhost:8000/api/habitaciones/25 [204 No Content, 95B, 8ms]
+  ✓  HTTP 204
+
+↳ Eliminar tipo
+  DELETE http://localhost:8000/api/tipos-habitacion/6 [204 No Content, 95B, 8ms]
+  ✓  HTTP 204
+
+↳ Crear servicio
+  POST http://localhost:8000/api/servicios [201 Created, 221B, 9ms]
+  ✓  HTTP 201
+
+↳ Actualizar servicio
+  PUT http://localhost:8000/api/servicios/6 [200 OK, 216B, 9ms]
+  ✓  HTTP 200
+
+↳ Eliminar servicio
+  DELETE http://localhost:8000/api/servicios/6 [204 No Content, 95B, 8ms]
+  ✓  HTTP 204
+
+↳ Servicio con consumos (409)
+  DELETE http://localhost:8000/api/servicios/1 [409 Conflict, 354B, 9ms]
+  ✓  HTTP 409
+
+❏ 3. Reservas (login recepcion)
+↳ Login recepcion
+  POST http://localhost:8000/api/auth/login [200 OK, 461B, 49ms]
+  ✓  HTTP 200
+
+↳ Listar (vista vw_reservas_detalle)
+  GET http://localhost:8000/api/reservas [200 OK, 14.58kB, 14ms]
+  ✓  HTTP 200
+
+↳ Disponibilidad (RF-06)
+  GET http://localhost:8000/api/disponibilidad?entrada=2027-02-10&salida=2027-02-12&personas=5 [200 OK, 3.84kB, 11ms]
+  ✓  HTTP 200
+
+↳ Crear reserva 2 habitaciones (RF-07)
+  POST http://localhost:8000/api/reservas [201 Created, 490B, 21ms]
+  ✓  HTTP 201
+
+↳ Fechas cruzadas (400)
+  POST http://localhost:8000/api/reservas [400 Bad Request, 291B, 10ms]
+  ✓  HTTP 400
+
+↳ Capacidad insuficiente (400)
+  POST http://localhost:8000/api/reservas [400 Bad Request, 274B, 11ms]
+  ✓  HTTP 400
+
+↳ Habitación en mantenimiento (400)
+  POST http://localhost:8000/api/reservas [400 Bad Request, 266B, 9ms]
+  ✓  HTTP 400
+
+↳ Detalle
+  GET http://localhost:8000/api/reservas/45 [200 OK, 485B, 9ms]
+  ✓  HTTP 200
+
+↳ Confirmar
+  POST http://localhost:8000/api/reservas/45/confirmar [200 OK, 486B, 18ms]
+  ✓  HTTP 200
+
+↳ Historial (trigger AFTER)
+  GET http://localhost:8000/api/reservas/45/historial [200 OK, 324B, 16ms]
+  ✓  HTTP 200
+
+↳ Cancelar (RF-08)
+  POST http://localhost:8000/api/reservas/42/cancelar [200 OK, 489B, 19ms]
+  ✓  HTTP 200
+
+↳ Check-in (RF-10) reserva 38
+  POST http://localhost:8000/api/reservas/38/checkin [200 OK, 505B, 19ms]
+  ✓  HTTP 200
+
+↳ Pagos de una reserva
+  GET http://localhost:8000/api/reservas/38/pagos [200 OK, 271B, 17ms]
+  ✓  HTTP 200
+
+❏ 4. Estadías y facturación (login recepcion)
+↳ Login recepcion
+  POST http://localhost:8000/api/auth/login [200 OK, 461B, 47ms]
+  ✓  HTTP 200
+
+↳ Listar estadías
+  GET http://localhost:8000/api/estadias [200 OK, 13.61kB, 12ms]
+  ✓  HTTP 200
+
+↳ Registrar consumo
+  POST http://localhost:8000/api/estadias/34/consumos [201 Created, 277B, 10ms]
+  ✓  HTTP 201
+
+↳ Consumos
+  GET http://localhost:8000/api/estadias/34/consumos [200 OK, 314B, 17ms]
+  ✓  HTTP 200
+
+↳ Registrar pago (RF-09)
+  POST http://localhost:8000/api/pagos [201 Created, 272B, 10ms]
+  ✓  HTTP 201
+
+↳ Check-out (RF-13)
+  POST http://localhost:8000/api/estadias/34/checkout [200 OK, 341B, 18ms]
+  ✓  HTTP 200
+
+↳ Factura
+  GET http://localhost:8000/api/estadias/34/factura [200 OK, 409B, 9ms]
+  ✓  HTTP 200
+
+↳ Consumo después del check-out (trigger BEFORE, 400)
+  POST http://localhost:8000/api/estadias/34/consumos [400 Bad Request, 322B, 10ms]
+  ✓  HTTP 400
+
+↳ Pago sobre reserva facturada (400)
+  POST http://localhost:8000/api/pagos [400 Bad Request, 294B, 10ms]
+  ✓  HTTP 400
+
+↳ Listar pagos
+  GET http://localhost:8000/api/pagos [200 OK, 8.34kB, 9ms]
+  ✓  HTTP 200
+
+❏ 5. Reportes (login gerente)
+↳ Login gerente
+  POST http://localhost:8000/api/auth/login [200 OK, 441B, 48ms]
+  ✓  HTTP 200
+
+↳ Dashboard
+  GET http://localhost:8000/api/dashboard [200 OK, 322B, 10ms]
+  ✓  HTTP 200
+
+↳ Ocupación 2026 (RF-15)
+  GET http://localhost:8000/api/reportes/ocupacion?anio=2026 [200 OK, 5.65kB, 41ms]
+  ✓  HTTP 200
+
+↳ Ingresos por tipo
+  GET http://localhost:8000/api/reportes/ingresos [200 OK, 600B, 9ms]
+  ✓  HTTP 200
+
+↳ Cancelaciones
+  GET http://localhost:8000/api/reportes/cancelaciones [200 OK, 528B, 9ms]
+  ✓  HTTP 200
+
+↳ Pregunta P1
+  GET http://localhost:8000/api/reportes/preguntas/1 [200 OK, 629B, 9ms]
+  ✓  HTTP 200
+
+↳ Pregunta P2
+  GET http://localhost:8000/api/reportes/preguntas/2 [200 OK, 1.24kB, 10ms]
+  ✓  HTTP 200
+
+↳ Pregunta P3
+  GET http://localhost:8000/api/reportes/preguntas/3 [200 OK, 493B, 8ms]
+  ✓  HTTP 200
+
+↳ Pregunta P4
+  GET http://localhost:8000/api/reportes/preguntas/4 [200 OK, 658B, 9ms]
+  ✓  HTTP 200
+
+↳ Pregunta P5
+  GET http://localhost:8000/api/reportes/preguntas/5 [200 OK, 651B, 9ms]
+  ✓  HTTP 200
+
+↳ Pregunta P6
+  GET http://localhost:8000/api/reportes/preguntas/6 [200 OK, 940B, 9ms]
+  ✓  HTTP 200
+
+↳ Pregunta P7
+  GET http://localhost:8000/api/reportes/preguntas/7 [200 OK, 521B, 8ms]
+  ✓  HTTP 200
+
+↳ Pregunta P8
+  GET http://localhost:8000/api/reportes/preguntas/8 [200 OK, 651B, 9ms]
+  ✓  HTTP 200
+
+↳ Pregunta P9
+  GET http://localhost:8000/api/reportes/preguntas/9 [200 OK, 610B, 9ms]
+  ✓  HTTP 200
+
+↳ Pregunta P10
+  GET http://localhost:8000/api/reportes/preguntas/10 [200 OK, 1.13kB, 10ms]
+  ✓  HTTP 200
+
+↳ Gerente no puede insertar (403)
+  POST http://localhost:8000/api/servicios [403 Forbidden, 268B, 2ms]
+  ✓  HTTP 403
+
+┌─────────────────────────┬──────────────────┬──────────────────┐
+│                         │         executed │           failed │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              iterations │                1 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│                requests │               69 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│            test-scripts │               69 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│      prerequest-scripts │                0 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              assertions │               69 │                0 │
+├─────────────────────────┴──────────────────┴──────────────────┤
+│ total run duration: 1841ms                                    │
+├───────────────────────────────────────────────────────────────┤
+│ total data received: 63.12kB (approx)                         │
+├───────────────────────────────────────────────────────────────┤
+│ average response time: 17ms [min: 2ms, max: 91ms, s.d.: 16ms] │
+└───────────────────────────────────────────────────────────────┘

@@ -1,0 +1,19 @@
+# Prueba de respaldo y restauracion (RNF-06) ejecutada el 2026-11-30 02:00 UTC
+$ pg_dump -Fc -d reservas -f reservas.dump
+111769 bytes
+tiempo: .075718636 s
+$ createdb reservas_restaurada && pg_restore -d reservas_restaurada reservas.dump
+NOTICE:  database "reservas_restaurada" does not exist, skipping
+tiempo: .197887748 s
+-- reservas
+ reservas | detalles | facturas | historial | politicas | triggers 
+----------+----------+----------+-----------+-----------+----------
+       46 |       51 |       31 |       107 |         8 |        8
+(1 row)
+
+-- reservas_restaurada
+ reservas | detalles | facturas | historial | politicas | triggers 
+----------+----------+----------+-----------+-----------+----------
+       46 |       51 |       31 |       107 |         8 |        8
+(1 row)
+

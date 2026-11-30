@@ -1,0 +1,136 @@
+Timing is on.
+INSERT INTO tipos_habitacion (nombre, capacidad_maxima, tarifa_noche) VALUES
+    ('Sencilla', 1, 160000), ('Doble', 2, 230000), ('Familiar', 4, 350000), ('Suite', 3, 480000), ('Ejecutiva', 2, 290000);
+INSERT 0 5
+Time: 1.097 ms
+INSERT INTO habitaciones (numero, piso, id_tipo)
+SELECT (p * 100 + n)::text, LEAST(p, 20), (n % 5) + 1
+FROM generate_series(1, 25) p, generate_series(1, 20) n;
+INSERT 0 500
+Time: 3.519 ms
+INSERT INTO huespedes (tipo_documento, numero_documento, nombres, apellidos, correo, pais_origen)
+SELECT 'CC', (80000000 + g)::text, 'Huesped' || g, 'Rendimiento', 'h' || g || '@correo.com', 'Colombia'
+FROM generate_series(1, 2000) g;
+INSERT 0 2000
+Time: 6.330 ms
+ALTER TABLE reservas DISABLE TRIGGER USER;
+ALTER TABLE
+Time: 0.377 ms
+ALTER TABLE reserva_habitaciones DISABLE TRIGGER USER;
+ALTER TABLE
+Time: 0.187 ms
+CREATE TEMP TABLE gen AS
+SELECT h.id_habitacion, t.tarifa_noche, k,
+       2 + ((h.id_habitacion * 7 + k) % 3)  AS noches,
+       1 + ((h.id_habitacion + k * 5) % 3)  AS libres
+FROM habitaciones h JOIN tipos_habitacion t USING (id_tipo), generate_series(1, 400) k;
+SELECT 200000
+Time: 42.906 ms
+CREATE TEMP TABLE fechas AS
+SELECT id_habitacion, tarifa_noche, k, noches,
+       DATE '2024-01-01' + (sum(noches + libres) OVER (PARTITION BY id_habitacion ORDER BY k) - noches - libres)::int AS entrada
+FROM gen;
+SELECT 200000
+Time: 170.644 ms
+INSERT INTO reservas (id_reserva, id_huesped, fecha_creacion, fecha_entrada, fecha_salida, cantidad_personas, estado,
+                      motivo_cancelacion, total_noches)
+OVERRIDING SYSTEM VALUE
+SELECT row_number() OVER (ORDER BY id_habitacion, k), 1 + (k % 2000), entrada - 15, entrada, entrada + noches, 1,
+       CASE WHEN k % 10 = 0 THEN 'cancelada' WHEN entrada < CURRENT_DATE THEN 'finalizada' ELSE 'confirmada' END,
+       CASE WHEN k % 10 = 0 THEN 'Carga de rendimiento' END,
+       tarifa_noche * noches
+FROM fechas;
+INSERT 0 200000
+Time: 1252.070 ms (00:01.252)
+INSERT INTO reserva_habitaciones (id_reserva, id_habitacion, tarifa_aplicada)
+SELECT row_number() OVER (ORDER BY id_habitacion, k), id_habitacion, tarifa_noche FROM fechas;
+INSERT 0 200000
+Time: 1616.154 ms (00:01.616)
+SELECT setval(pg_get_serial_sequence('reservas', 'id_reserva'), (SELECT max(id_reserva) FROM reservas));
+ setval 
+--------
+ 200000
+(1 row)
+
+Time: 0.809 ms
+ALTER TABLE reservas ENABLE TRIGGER USER;
+ALTER TABLE
+Time: 0.342 ms
+ALTER TABLE reserva_habitaciones ENABLE TRIGGER USER;
+ALTER TABLE
+Time: 0.195 ms
+ANALYZE;
+ANALYZE
+Time: 202.957 ms
+SELECT (SELECT count(*) FROM habitaciones) AS habitaciones, (SELECT count(*) FROM reservas) AS reservas,
+       (SELECT min(fecha_entrada) FROM reservas) AS desde, (SELECT max(fecha_salida) FROM reservas) AS hasta;
+ habitaciones | reservas |   desde    |   hasta    
+--------------+----------+------------+------------
+          500 |   200000 | 2024-01-01 | 2029-06-22
+(1 row)
+
+Time: 27.584 ms
+EXPLAIN (ANALYZE, BUFFERS) SELECT * FROM fn_consultar_disponibilidad('2026-12-10', '2026-12-11', 2);
+                                                              QUERY PLAN                                                              
+--------------------------------------------------------------------------------------------------------------------------------------
+ Function Scan on fn_consultar_disponibilidad  (cost=0.25..10.25 rows=1000 width=149) (actual time=163.081..163.088 rows=167 loops=1)
+   Buffers: shared hit=557694
+ Planning Time: 0.109 ms
+ Execution Time: 163.118 ms
+(4 rows)
+
+Time: 163.592 ms
+SELECT count(*) AS libres FROM fn_consultar_disponibilidad('2026-12-10', '2026-12-11', 2);
+ libres 
+--------
+    167
+(1 row)
+
+Time: 121.159 ms
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT h.id_habitacion, h.numero, t.nombre, t.tarifa_noche
+FROM habitaciones h JOIN tipos_habitacion t ON t.id_tipo = h.id_tipo
+WHERE h.estado <> 'mantenimiento'
+  AND NOT EXISTS (SELECT 1 FROM reserva_habitaciones rh JOIN reservas r ON r.id_reserva = rh.id_reserva
+                  WHERE rh.id_habitacion = h.id_habitacion AND r.estado <> 'cancelada'
+                    AND r.fecha_entrada < '2026-12-11' AND '2026-12-10' < r.fecha_salida);
+                                                                                  QUERY PLAN                                                                                  
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Nested Loop  (cost=0.84..3059.35 rows=1 width=21) (actual time=0.378..132.482 rows=167 loops=1)
+   Join Filter: (t.id_tipo = h.id_tipo)
+   Rows Removed by Join Filter: 335
+   Buffers: shared hit=557505
+   ->  Nested Loop Anti Join  (cost=0.84..3058.24 rows=1 width=12) (actual time=0.376..132.260 rows=167 loops=1)
+         Buffers: shared hit=557338
+         ->  Seq Scan on habitaciones h  (cost=0.00..10.25 rows=500 width=12) (actual time=0.004..0.088 rows=500 loops=1)
+               Filter: ((estado)::text <> 'mantenimiento'::text)
+               Buffers: shared hit=4
+         ->  Nested Loop  (cost=0.84..218.64 rows=90 width=4) (actual time=0.264..0.264 rows=1 loops=500)
+               Buffers: shared hit=557334
+               ->  Index Only Scan using idx_reserva_habitacion on reserva_habitaciones rh  (cost=0.42..19.39 rows=400 width=8) (actual time=0.007..0.039 rows=277 loops=500)
+                     Index Cond: (id_habitacion = h.id_habitacion)
+                     Heap Fetches: 138562
+                     Buffers: shared hit=3086
+               ->  Index Scan using reservas_pkey on reservas r  (cost=0.42..0.50 rows=1 width=4) (actual time=0.001..0.001 rows=0 loops=138562)
+                     Index Cond: (id_reserva = rh.id_reserva)
+                     Filter: (((estado)::text <> 'cancelada'::text) AND (fecha_entrada < '2026-12-11'::date) AND ('2026-12-10'::date < fecha_salida))
+                     Rows Removed by Filter: 1
+                     Buffers: shared hit=554248
+   ->  Seq Scan on tipos_habitacion t  (cost=0.00..1.05 rows=5 width=17) (actual time=0.000..0.000 rows=3 loops=167)
+         Buffers: shared hit=167
+ Planning:
+   Buffers: shared hit=34
+ Planning Time: 0.350 ms
+ Execution Time: 132.532 ms
+(26 rows)
+
+Time: 133.394 ms
+EXPLAIN (ANALYZE) SELECT fn_hay_cruce(250, '2026-12-10', '2026-12-11');
+                                     QUERY PLAN                                     
+------------------------------------------------------------------------------------
+ Result  (cost=0.00..0.26 rows=1 width=1) (actual time=0.723..0.723 rows=1 loops=1)
+ Planning Time: 0.029 ms
+ Execution Time: 0.733 ms
+(3 rows)
+
+Time: 0.948 ms

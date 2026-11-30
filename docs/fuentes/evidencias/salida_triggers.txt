@@ -1,0 +1,69 @@
+BEGIN;
+BEGIN
+INSERT INTO reservas (id_huesped, fecha_entrada, fecha_salida, cantidad_personas) VALUES (2, '2026-12-03', '2026-12-04', 1);
+INSERT 0 1
+INSERT INTO reserva_habitaciones (id_reserva, id_habitacion, tarifa_aplicada)
+VALUES (currval(pg_get_serial_sequence('reservas', 'id_reserva')), 7, 230000);
+psql:/home/user/ReservasHoteleras/sql/pruebas/triggers.sql:10: ERROR:  La habitación 7 ya está reservada entre 2026-12-03 y 2026-12-04
+CONTEXT:  PL/pgSQL function fn_validar_asignacion() line 17 at RAISE
+ROLLBACK;
+ROLLBACK
+BEGIN;
+BEGIN
+INSERT INTO reservas (id_huesped, fecha_entrada, fecha_salida, cantidad_personas) VALUES (2, '2027-05-03', '2027-05-04', 1);
+INSERT 0 1
+INSERT INTO reserva_habitaciones (id_reserva, id_habitacion, tarifa_aplicada)
+VALUES (currval(pg_get_serial_sequence('reservas', 'id_reserva')), 23, 480000);
+psql:/home/user/ReservasHoteleras/sql/pruebas/triggers.sql:17: ERROR:  La habitación 23 está en mantenimiento y no se puede reservar
+CONTEXT:  PL/pgSQL function fn_validar_asignacion() line 9 at RAISE
+ROLLBACK;
+ROLLBACK
+BEGIN;
+BEGIN
+UPDATE reservas SET cantidad_personas = 5 WHERE id_reserva = 43;
+UPDATE 1
+COMMIT;
+psql:/home/user/ReservasHoteleras/sql/pruebas/triggers.sql:24: ERROR:  La reserva 43 es para 5 personas y sus habitaciones admiten 2
+CONTEXT:  PL/pgSQL function fn_validar_capacidad_reserva(integer) line 21 at RAISE
+SQL statement "SELECT fn_validar_capacidad_reserva(NEW.id_reserva)"
+PL/pgSQL function fn_control_capacidad() line 4 at PERFORM
+BEGIN;
+BEGIN
+INSERT INTO reservas (id_huesped, fecha_entrada, fecha_salida, cantidad_personas) VALUES (2, '2027-05-03', '2027-05-04', 1);
+INSERT 0 1
+COMMIT;
+psql:/home/user/ReservasHoteleras/sql/pruebas/triggers.sql:29: ERROR:  La reserva 51 no tiene habitaciones asignadas
+CONTEXT:  PL/pgSQL function fn_validar_capacidad_reserva(integer) line 18 at RAISE
+SQL statement "SELECT fn_validar_capacidad_reserva(NEW.id_reserva)"
+PL/pgSQL function fn_control_capacidad() line 4 at PERFORM
+INSERT INTO consumos (id_estadia, id_servicio, cantidad) VALUES (1, 1, 1);
+psql:/home/user/ReservasHoteleras/sql/pruebas/triggers.sql:32: ERROR:  No se pueden cargar consumos a la estadía 1: ya tiene check-out (2026-01-03 12:00)
+CONTEXT:  PL/pgSQL function fn_validar_consumo() line 11 at RAISE
+INSERT INTO consumos (id_estadia, id_servicio, cantidad)
+SELECT id_estadia, 1, 2 FROM estadias WHERE id_reserva = 37 RETURNING *;
+ id_consumo | id_estadia | id_servicio |             fecha             | cantidad | precio_unitario 
+------------+------------+-------------+-------------------------------+----------+-----------------
+         49 |         33 |           1 | 2026-11-29 20:52:48.168015-05 |        2 |        32000.00
+(1 row)
+
+INSERT 0 1
+UPDATE reservas SET estado = 'pendiente' WHERE id_reserva = 1;
+psql:/home/user/ReservasHoteleras/sql/pruebas/triggers.sql:38: ERROR:  La reserva 1 no puede pasar de "finalizada" a "pendiente"
+CONTEXT:  PL/pgSQL function fn_validar_cambio_reserva() line 10 at RAISE
+UPDATE reservas SET fecha_entrada = '2026-11-11', fecha_salida = '2026-11-13' WHERE id_reserva = 43;
+psql:/home/user/ReservasHoteleras/sql/pruebas/triggers.sql:41: ERROR:  La habitación 12 ya está reservada entre 2026-11-11 y 2026-11-13
+CONTEXT:  PL/pgSQL function fn_validar_cambio_reserva() line 22 at RAISE
+DELETE FROM pagos WHERE id_reserva = 1;
+psql:/home/user/ReservasHoteleras/sql/pruebas/triggers.sql:44: ERROR:  La reserva 1 ya tiene factura emitida: sus pagos no se pueden modificar
+CONTEXT:  PL/pgSQL function fn_validar_pago() line 20 at RAISE
+UPDATE habitaciones SET estado = 'mantenimiento' WHERE numero = '106';
+psql:/home/user/ReservasHoteleras/sql/pruebas/triggers.sql:47: ERROR:  La habitación 106 está ocupada: primero se debe hacer el check-out
+CONTEXT:  PL/pgSQL function fn_validar_estado_habitacion() line 4 at RAISE
+UPDATE reservas SET estado = 'confirmada' WHERE id_reserva = 42;
+UPDATE 1
+SELECT * FROM historial_estado_reserva WHERE id_reserva = 42 ORDER BY fecha;
+ id_historial | id_reserva | estado_anterior | estado_nuevo |             fecha             | usuario_bd 
+--------------+------------+-----------------+--------------+-------------------------------+------------
+          111 |         42 | pendiente       | confirmada   | 2026-11-29 20:52:48.170663-05 | postgres
+(1 row)
+

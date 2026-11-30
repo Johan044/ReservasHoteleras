@@ -1,0 +1,50 @@
+BEGIN;
+BEGIN
+SET LOCAL application_name = 'sesion_A';
+SET
+SELECT clock_timestamp()::time(0) AS a_inicio;
+ a_inicio 
+----------
+ 21:00:05
+(1 row)
+
+CALL pr_crear_reserva(5, '2027-02-12', '2027-02-14', 2, ARRAY[4], NULL);
+ p_reserva 
+-----------
+        47
+(1 row)
+
+SELECT clock_timestamp()::time(0) AS a_reserva_hecha_espera_6s;
+ a_reserva_hecha_espera_6s 
+---------------------------
+ 21:00:05
+(1 row)
+
+SELECT pg_sleep(4);
+ pg_sleep 
+----------
+ 
+(1 row)
+
+SELECT pid, application_name, state, wait_event_type, wait_event, left(query, 60) AS consulta
+FROM pg_stat_activity WHERE datname = current_database() AND application_name IN ('sesion_A', 'sesion_B') ORDER BY application_name;
+ pid  | application_name | state  | wait_event_type |  wait_event   |                           consulta                           
+------+------------------+--------+-----------------+---------------+--------------------------------------------------------------
+ 7252 | sesion_A         | active |                 |               | SELECT pid, application_name, state, wait_event_type, wait_e
+ 7255 | sesion_B         | active | Lock            | transactionid | CALL pr_crear_reserva(6, '2027-02-13', '2027-02-15', 2, ARRA
+(2 rows)
+
+SELECT pg_sleep(2);
+ pg_sleep 
+----------
+ 
+(1 row)
+
+COMMIT;
+COMMIT
+SELECT clock_timestamp()::time(0) AS a_commit;
+ a_commit 
+----------
+ 21:00:11
+(1 row)
+

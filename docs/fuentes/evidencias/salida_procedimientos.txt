@@ -1,0 +1,164 @@
+SELECT * FROM fn_consultar_disponibilidad('2026-12-02', '2026-12-04', 5);
+ id_habitacion | numero | piso | id_tipo |   tipo    | capacidad |  tarifa   | noches | valor_estadia | cubre_sola 
+---------------+--------+------+---------+-----------+-----------+-----------+--------+---------------+------------
+             1 | 101    |    1 |       1 | Sencilla  |         1 | 160000.00 |      2 |     320000.00 | f
+             6 | 106    |    1 |       1 | Sencilla  |         1 | 160000.00 |      2 |     320000.00 | f
+            11 | 111    |    2 |       1 | Sencilla  |         1 | 160000.00 |      2 |     320000.00 | f
+            16 | 116    |    2 |       1 | Sencilla  |         1 | 160000.00 |      2 |     320000.00 | f
+            24 | 304    |    3 |       1 | Sencilla  |         1 | 160000.00 |      2 |     320000.00 | f
+            12 | 112    |    2 |       2 | Doble     |         2 | 230000.00 |      2 |     460000.00 | f
+            17 | 117    |    2 |       2 | Doble     |         2 | 230000.00 |      2 |     460000.00 | f
+            21 | 301    |    3 |       2 | Doble     |         2 | 230000.00 |      2 |     460000.00 | f
+             5 | 105    |    1 |       5 | Ejecutiva |         2 | 290000.00 |      2 |     580000.00 | f
+            10 | 110    |    1 |       5 | Ejecutiva |         2 | 290000.00 |      2 |     580000.00 | f
+            15 | 115    |    2 |       5 | Ejecutiva |         2 | 290000.00 |      2 |     580000.00 | f
+            20 | 120    |    2 |       5 | Ejecutiva |         2 | 290000.00 |      2 |     580000.00 | f
+             8 | 108    |    1 |       3 | Familiar  |         4 | 350000.00 |      2 |     700000.00 | f
+            13 | 113    |    2 |       3 | Familiar  |         4 | 350000.00 |      2 |     700000.00 | f
+            18 | 118    |    2 |       3 | Familiar  |         4 | 350000.00 |      2 |     700000.00 | f
+            22 | 302    |    3 |       3 | Familiar  |         4 | 350000.00 |      2 |     700000.00 | f
+             4 | 104    |    1 |       4 | Suite     |         3 | 480000.00 |      2 |     960000.00 | f
+             9 | 109    |    1 |       4 | Suite     |         3 | 480000.00 |      2 |     960000.00 | f
+            14 | 114    |    2 |       4 | Suite     |         3 | 480000.00 |      2 |     960000.00 | f
+            19 | 119    |    2 |       4 | Suite     |         3 | 480000.00 |      2 |     960000.00 | f
+(20 rows)
+
+SELECT * FROM fn_consultar_disponibilidad('2026-12-04', '2026-12-02', 1);
+psql:/home/user/ReservasHoteleras/sql/pruebas/procedimientos.sql:12: ERROR:  La fecha de salida (2026-12-02) debe ser posterior a la de entrada (2026-12-04)
+CONTEXT:  PL/pgSQL function fn_consultar_disponibilidad(date,date,integer) line 8 at RAISE
+CALL pr_crear_reserva(5, '2027-03-01', '2027-03-04', 5, ARRAY[2, 3], NULL);
+ p_reserva 
+-----------
+        48
+(1 row)
+
+CALL pr_crear_reserva(1, '2027-03-02', '2027-03-05', 1, ARRAY[3], NULL);
+psql:/home/user/ReservasHoteleras/sql/pruebas/procedimientos.sql:17: ERROR:  La habitación 3 ya está reservada entre 2027-03-02 y 2027-03-05
+CONTEXT:  PL/pgSQL function pr_crear_reserva(integer,date,date,integer,integer[],integer) line 44 at RAISE
+CALL pr_crear_reserva(1, '2027-04-01', '2027-04-03', 4, ARRAY[1, 2], NULL);
+psql:/home/user/ReservasHoteleras/sql/pruebas/procedimientos.sql:19: ERROR:  Capacidad insuficiente: 4 personas para 3 plazas
+CONTEXT:  PL/pgSQL function pr_crear_reserva(integer,date,date,integer,integer[],integer) line 52 at RAISE
+CALL pr_crear_reserva(1, '2027-04-01', '2027-04-03', 1, ARRAY[23], NULL);
+psql:/home/user/ReservasHoteleras/sql/pruebas/procedimientos.sql:21: ERROR:  La habitación 23 está en mantenimiento
+CONTEXT:  PL/pgSQL function pr_crear_reserva(integer,date,date,integer,integer[],integer) line 41 at RAISE
+CALL pr_crear_reserva(1, '2027-04-01', '2027-04-03', 1, ARRAY[1, 1], NULL);
+psql:/home/user/ReservasHoteleras/sql/pruebas/procedimientos.sql:23: ERROR:  La lista de habitaciones tiene habitaciones repetidas
+CONTEXT:  PL/pgSQL function pr_crear_reserva(integer,date,date,integer,integer[],integer) line 30 at RAISE
+CALL pr_crear_reserva(999, '2027-04-01', '2027-04-03', 1, ARRAY[1], NULL);
+psql:/home/user/ReservasHoteleras/sql/pruebas/procedimientos.sql:25: ERROR:  El huésped 999 no existe
+CONTEXT:  PL/pgSQL function pr_crear_reserva(integer,date,date,integer,integer[],integer) line 34 at RAISE
+CALL pr_confirmar_reserva(40);
+CALL
+CALL pr_confirmar_reserva(40);
+psql:/home/user/ReservasHoteleras/sql/pruebas/procedimientos.sql:30: ERROR:  Solo se puede confirmar una reserva pendiente; la reserva 40 está confirmada
+CONTEXT:  PL/pgSQL function pr_confirmar_reserva(integer) line 10 at RAISE
+CALL pr_cancelar_reserva(41, 'El huésped cambió su itinerario');
+CALL
+SELECT id_reserva, estado, motivo_cancelacion, fecha_cancelacion FROM reservas WHERE id_reserva = 41;
+ id_reserva |  estado   |       motivo_cancelacion        |       fecha_cancelacion       
+------------+-----------+---------------------------------+-------------------------------
+         41 | cancelada | El huésped cambió su itinerario | 2026-11-29 20:52:48.098857-05
+(1 row)
+
+CALL pr_cancelar_reserva(1, 'Solicitud tardía');
+psql:/home/user/ReservasHoteleras/sql/pruebas/procedimientos.sql:36: ERROR:  No se puede cancelar la reserva 1 porque está finalizada
+CONTEXT:  PL/pgSQL function pr_cancelar_reserva(integer,text) line 10 at RAISE
+CALL pr_cancelar_reserva(39, '   ');
+psql:/home/user/ReservasHoteleras/sql/pruebas/procedimientos.sql:38: ERROR:  El motivo de cancelación es obligatorio
+CONTEXT:  PL/pgSQL function pr_cancelar_reserva(integer,text) line 13 at RAISE
+CALL pr_checkin(38, NULL);
+ p_estadia 
+-----------
+        34
+(1 row)
+
+CALL pr_checkin(1, NULL);
+psql:/home/user/ReservasHoteleras/sql/pruebas/procedimientos.sql:43: ERROR:  El check-in exige una reserva confirmada; la reserva 1 está finalizada
+CONTEXT:  PL/pgSQL function pr_checkin(integer,integer) line 12 at RAISE
+DO $$
+DECLARE
+    v_estadia INT;
+    v_factura INT;
+BEGIN
+    SELECT id_estadia INTO v_estadia FROM estadias WHERE id_reserva = 38;
+    INSERT INTO consumos (id_estadia, id_servicio, cantidad) VALUES (v_estadia, 4, 1);  -- precio lo pone el trigger
+    INSERT INTO pagos (id_reserva, valor, medio, concepto) VALUES (38, 500000, 'tarjeta', 'final');
+    CALL pr_realizar_checkout(v_estadia, v_factura);
+    RAISE NOTICE 'Estadía % cerrada con la factura %', v_estadia, v_factura;
+END $$;
+psql:/home/user/ReservasHoteleras/sql/pruebas/procedimientos.sql:56: NOTICE:  Estadía 34 cerrada con la factura 32
+DO
+SELECT f.* FROM facturas f JOIN estadias e USING (id_estadia) WHERE e.id_reserva = 38;
+ id_factura | id_estadia |         fecha_emision         | subtotal_noches | subtotal_consumos |   total   | pagos_aplicados |   saldo   
+------------+------------+-------------------------------+-----------------+-------------------+-----------+-----------------+-----------
+         32 |         34 | 2026-11-29 20:52:48.100893-05 |       690000.00 |         125000.00 | 815000.00 |       707000.00 | 108000.00
+(1 row)
+
+CALL pr_realizar_checkout(1, NULL);
+psql:/home/user/ReservasHoteleras/sql/pruebas/procedimientos.sql:59: ERROR:  La estadía 1 ya tiene check-out
+CONTEXT:  PL/pgSQL function pr_realizar_checkout(integer,integer) line 17 at RAISE
+SELECT * FROM fn_reporte_ocupacion(2026);
+ mes |   tipo    | noches_reservadas | noches_disponibles | porcentaje 
+-----+-----------+-------------------+--------------------+------------
+   1 | Sencilla  |                 2 |                155 |       1.29
+   1 | Doble     |                 2 |                155 |       1.29
+   1 | Familiar  |                 2 |                155 |       1.29
+   1 | Suite     |                 2 |                155 |       1.29
+   1 | Ejecutiva |                 0 |                124 |       0.00
+   2 | Sencilla  |                 2 |                140 |       1.43
+   2 | Doble     |                 2 |                140 |       1.43
+   2 | Familiar  |                 0 |                140 |       0.00
+   2 | Suite     |                 0 |                140 |       0.00
+   2 | Ejecutiva |                 2 |                112 |       1.79
+   3 | Sencilla  |                 0 |                155 |       0.00
+   3 | Doble     |                 0 |                155 |       0.00
+   3 | Familiar  |                 2 |                155 |       1.29
+   3 | Suite     |                 0 |                155 |       0.00
+   3 | Ejecutiva |                 2 |                124 |       1.61
+   4 | Sencilla  |                 2 |                150 |       1.33
+   4 | Doble     |                 2 |                150 |       1.33
+   4 | Familiar  |                 2 |                150 |       1.33
+   4 | Suite     |                 2 |                150 |       1.33
+   4 | Ejecutiva |                 0 |                120 |       0.00
+   5 | Sencilla  |                 2 |                155 |       1.29
+   5 | Doble     |                 2 |                155 |       1.29
+   5 | Familiar  |                 0 |                155 |       0.00
+   5 | Suite     |                 0 |                155 |       0.00
+   5 | Ejecutiva |                 2 |                124 |       1.61
+   6 | Sencilla  |                 1 |                150 |       0.67
+   6 | Doble     |                 0 |                150 |       0.00
+   6 | Familiar  |                 0 |                150 |       0.00
+   6 | Suite     |                 2 |                150 |       1.33
+   6 | Ejecutiva |                 2 |                120 |       1.67
+   7 | Sencilla  |                 1 |                155 |       0.65
+   7 | Doble     |                 2 |                155 |       1.29
+   7 | Familiar  |                 2 |                155 |       1.29
+   7 | Suite     |                 0 |                155 |       0.00
+   7 | Ejecutiva |                 0 |                124 |       0.00
+   8 | Sencilla  |                 0 |                155 |       0.00
+   8 | Doble     |                 0 |                155 |       0.00
+   8 | Familiar  |                 0 |                155 |       0.00
+   8 | Suite     |                 0 |                155 |       0.00
+   8 | Ejecutiva |                 2 |                124 |       1.61
+   9 | Sencilla  |                 0 |                150 |       0.00
+   9 | Doble     |                 6 |                150 |       4.00
+   9 | Familiar  |                 4 |                150 |       2.67
+   9 | Suite     |                 3 |                150 |       2.00
+   9 | Ejecutiva |                 0 |                120 |       0.00
+  10 | Sencilla  |                 4 |                155 |       2.58
+  10 | Doble     |                 0 |                155 |       0.00
+  10 | Familiar  |                 5 |                155 |       3.23
+  10 | Suite     |                 0 |                155 |       0.00
+  10 | Ejecutiva |                 2 |                124 |       1.61
+  11 | Sencilla  |                 2 |                150 |       1.33
+  11 | Doble     |                 7 |                150 |       4.67
+  11 | Familiar  |                 7 |                150 |       4.67
+  11 | Suite     |                 0 |                150 |       0.00
+  11 | Ejecutiva |                 6 |                120 |       5.00
+  12 | Sencilla  |                 2 |                155 |       1.29
+  12 | Doble     |                 5 |                155 |       3.23
+  12 | Familiar  |                 2 |                155 |       1.29
+  12 | Suite     |                 4 |                155 |       2.58
+  12 | Ejecutiva |                 3 |                124 |       2.42
+(60 rows)
+

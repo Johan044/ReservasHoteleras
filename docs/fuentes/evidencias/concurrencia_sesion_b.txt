@@ -1,0 +1,24 @@
+SET application_name = 'sesion_B';
+SET
+SELECT clock_timestamp()::time(0) AS b_inicio;
+ b_inicio 
+----------
+ 21:00:07
+(1 row)
+
+CALL pr_crear_reserva(6, '2027-02-13', '2027-02-15', 2, ARRAY[4], NULL);
+psql:/tmp/sb.sql:4: ERROR:  La habitación 4 ya está reservada entre 2027-02-13 y 2027-02-15
+SELECT clock_timestamp()::time(0) AS b_fin;
+  b_fin   
+----------
+ 21:00:11
+(1 row)
+
+SELECT r.id_reserva, r.id_huesped, r.fecha_entrada, r.fecha_salida, r.estado
+FROM reservas r JOIN reserva_habitaciones rh USING (id_reserva)
+WHERE rh.id_habitacion = 4 AND r.estado <> 'cancelada' AND r.fecha_entrada < '2027-02-15' AND r.fecha_salida > '2027-02-12';
+ id_reserva | id_huesped | fecha_entrada | fecha_salida |  estado   
+------------+------------+---------------+--------------+-----------
+         47 |          5 | 2027-02-12    | 2027-02-14   | pendiente
+(1 row)
+
