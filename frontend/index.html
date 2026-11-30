@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ReservasHoteleras</title>
+  <link href="/vendor/bootstrap.min.css" rel="stylesheet">
+  <link href="/css/styles.css" rel="stylesheet">
+</head>
+<body>
+<div class="container-fluid">
+  <div class="row">
+    <!-- Menu lateral: cada enlace indica en data-roles quien lo ve -->
+    <nav class="col-md-3 col-lg-2 sidebar p-3">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <div class="fw-semibold">Mirador Andino</div>
+          <div class="small text-secondary" id="sesion-usuario"></div>
+        </div>
+        <button class="btn btn-sm btn-outline-secondary" onclick="cerrarSesion()">Salir</button>
+      </div>
+      <ul class="nav flex-md-column flex-row flex-wrap gap-1" id="menu">
+        <li class="nav-item" data-roles="recepcionista administrador gerente"><a class="nav-link" href="#inicio">Inicio</a></li>
+        <li class="nav-item" data-roles="huesped recepcionista administrador gerente"><a class="nav-link" href="#reservas">Reservas</a></li>
+        <li class="nav-item" data-roles="huesped recepcionista"><a class="nav-link" href="#nueva">Nueva reserva</a></li>
+        <li class="nav-item" data-roles="recepcionista gerente"><a class="nav-link" href="#estadias">Estadías</a></li>
+        <li class="nav-item" data-roles="recepcionista administrador gerente"><a class="nav-link" href="#huespedes">Huéspedes</a></li>
+        <li class="nav-item" data-roles="huesped recepcionista administrador gerente"><a class="nav-link" href="#habitaciones">Habitaciones</a></li>
+        <li class="nav-item" data-roles="recepcionista administrador gerente"><a class="nav-link" href="#tipos">Tipos y tarifas</a></li>
+        <li class="nav-item" data-roles="recepcionista administrador gerente"><a class="nav-link" href="#servicios">Servicios</a></li>
+        <li class="nav-item" data-roles="recepcionista gerente"><a class="nav-link" href="#pagos">Pagos</a></li>
+        <li class="nav-item" data-roles="administrador gerente"><a class="nav-link" href="#reportes">Reportes</a></li>
+      </ul>
+      <p class="small text-secondary mt-4 mb-0"><a href="/docs" target="_blank">API (Swagger)</a></p>
+    </nav>
+
+    <main class="col-md-9 col-lg-10 p-3 p-md-4">
+      <div id="alertas"></div>
+
+      <!-- INICIO -->
+      <section class="seccion" id="sec-inicio">
+        <h1 class="h4 mb-3">Inicio</h1>
+        <div class="row g-3" id="indicadores"></div>
+      </section>
+
+      <!-- RESERVAS -->
+      <section class="seccion" id="sec-reservas">
+        <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+          <h1 class="h4 mb-0">Reservas</h1>
+          <div class="d-flex gap-2">
+            <select class="form-select form-select-sm" id="filtro-estado" style="width:auto">
+              <option value="">Todos los estados</option><option>pendiente</option><option>confirmada</option>
+              <option>en curso</option><option>finalizada</option><option>cancelada</option>
+            </select>
+            <a class="btn btn-sm btn-primary" href="#nueva" data-roles="huesped recepcionista">Nueva reserva</a>
+          </div>
+        </div>
+        <div id="tabla-reservas"></div>
+      </section>
+
+      <!-- NUEVA RESERVA: un solo formulario en pasos (RNF-08: maximo 4 pantallas) -->
+      <section class="seccion" id="sec-nueva">
+        <h1 class="h4 mb-3">Nueva reserva</h1>
+        <form id="form-disponibilidad" class="card card-body mb-3">
+          <div class="paso mb-2">Paso 1 y 2 · huésped, fechas y personas</div>
+          <div class="row g-2 align-items-end">
+            <div class="col-12 col-md-4" id="campo-huesped">
+              <label class="form-label">Huésped</label>
+              <select class="form-select" id="nr-huesped"></select>
+            </div>
+            <div class="col-6 col-md-2"><label class="form-label">Entrada</label><input class="form-control" type="date" id="nr-entrada" required></div>
+            <div class="col-6 col-md-2"><label class="form-label">Salida</label><input class="form-control" type="date" id="nr-salida" required></div>
+            <div class="col-6 col-md-2"><label class="form-label">Personas</label><input class="form-control" type="number" min="1" value="1" id="nr-personas" required></div>
+            <div class="col-6 col-md-2"><button class="btn btn-outline-primary w-100" type="submit">Consultar disponibilidad</button></div>
+          </div>
+        </form>
+        <div class="card card-body mb-3 d-none" id="bloque-disponibles">
+          <div class="paso mb-2">Paso 3 · seleccione una o varias habitaciones</div>
+          <div id="tabla-disponibles"></div>
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2">
+            <div>Capacidad seleccionada: <strong id="nr-capacidad">0</strong> · Costo estimado: <strong id="nr-total">$0</strong>
+              <div class="small text-secondary">El valor definitivo lo calcula PostgreSQL al crear la reserva.</div></div>
+            <button class="btn btn-primary" id="btn-crear-reserva" type="button">Paso 4 · Crear reserva</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ESTADIAS -->
+      <section class="seccion" id="sec-estadias">
+        <h1 class="h4 mb-3">Estadías</h1>
+        <div id="tabla-estadias"></div>
+      </section>
+
+      <!-- CRUD genericos -->
+      <section class="seccion" id="sec-huespedes"><div class="crud" data-entidad="huespedes"></div></section>
+      <section class="seccion" id="sec-habitaciones"><div class="crud" data-entidad="habitaciones"></div></section>
+      <section class="seccion" id="sec-tipos"><div class="crud" data-entidad="tipos"></div></section>
+      <section class="seccion" id="sec-servicios"><div class="crud" data-entidad="servicios"></div></section>
+      <section class="seccion" id="sec-pagos"><div class="crud" data-entidad="pagos"></div></section>
+
+      <!-- REPORTES -->
+      <section class="seccion" id="sec-reportes">
+        <h1 class="h4 mb-3">Reportes de gerencia</h1>
+        <div class="card card-body mb-3">
+          <div class="d-flex flex-wrap gap-2 align-items-end">
+            <div><label class="form-label">Reporte</label>
+              <select class="form-select" id="rep-tipo"></select></div>
+            <div id="rep-anio-campo"><label class="form-label">Año</label>
+              <input class="form-control" type="number" id="rep-anio" style="width:7rem"></div>
+            <div><label class="form-label">Filtrar filas</label>
+              <input class="form-control" id="rep-filtro" placeholder="texto"></div>
+            <button class="btn btn-primary" id="rep-ver">Ver</button>
+          </div>
+          <p class="small text-secondary mt-2 mb-0" id="rep-descripcion"></p>
+        </div>
+        <div id="rep-resultado"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- Modal reutilizable -->
+<div class="modal fade" id="modal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header"><h2 class="modal-title h5" id="modal-titulo"></h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body" id="modal-cuerpo"></div>
+    </div>
+  </div>
+</div>
+
+<script src="/vendor/bootstrap.bundle.min.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/auth.js"></script>
+<script src="/js/crud.js"></script>
+<script src="/js/reservas.js"></script>
+<script src="/js/reportes.js"></script>
+<script src="/js/app.js"></script>
+</body>
+</html>
