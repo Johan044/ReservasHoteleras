@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-label="Ilustración del Hotel Mirador Andino con piscina">
+  <defs>
+    <linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#bfe3f5"/><stop offset="1" stop-color="#eef8fc"/>
+    </linearGradient>
+    <linearGradient id="agua" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5ec8e8"/><stop offset="1" stop-color="#2f9ccc"/>
+    </linearGradient>
+    <linearGradient id="vidrio" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9fd3e6"/><stop offset=".55" stop-color="#d9f0f7"/><stop offset="1" stop-color="#7fbfd8"/>
+    </linearGradient>
+    <linearGradient id="pasto" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7cc36b"/><stop offset="1" stop-color="#4e9b45"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="420" fill="url(#cielo)"/>
+  <circle cx="530" cy="80" r="34" fill="#fff6d8"/>
+  <!-- montañas andinas -->
+  <path d="M0 250 L90 150 L150 210 L230 120 L320 215 L390 160 L470 230 L560 140 L640 210 L640 300 L0 300Z" fill="#a9c9d8"/>
+  <path d="M0 270 L70 210 L140 250 L210 190 L300 260 L380 210 L460 265 L540 205 L640 255 L640 310 L0 310Z" fill="#8db5a0"/>
+  <!-- palmeras de fondo -->
+  <g fill="#3f7f4a">
+    <rect x="58" y="150" width="7" height="140" rx="3" fill="#7a5c3e"/>
+    <path d="M61 150 q-40 -10 -60 15 q30 -12 60 -15z M61 150 q40 -14 62 10 q-32 -8 -62 -10z M61 150 q-22 -30 -50 -30 q30 8 50 30z M61 150 q20 -32 52 -32 q-32 10 -52 32z"/>
+    <rect x="578" y="165" width="7" height="125" rx="3" fill="#7a5c3e"/>
+    <path d="M581 165 q-40 -10 -60 15 q30 -12 60 -15z M581 165 q40 -14 62 10 q-32 -8 -62 -10z M581 165 q-22 -30 -50 -30 q30 8 50 30z M581 165 q20 -32 52 -32 q-32 10 -52 32z"/>
+  </g>
+  <!-- pasto -->
+  <rect y="285" width="640" height="135" fill="url(#pasto)"/>
+  <!-- edificio -->
+  <rect x="150" y="120" width="250" height="20" fill="#ffffff"/>
+  <rect x="160" y="140" width="230" height="150" fill="#f4f5f7"/>
+  <rect x="175" y="155" width="95" height="120" fill="url(#vidrio)"/>
+  <rect x="280" y="155" width="95" height="120" fill="url(#vidrio)"/>
+  <g stroke="#ffffff" stroke-width="3"><line x1="222" y1="155" x2="222" y2="275"/><line x1="327" y1="155" x2="327" y2="275"/><line x1="175" y1="215" x2="375" y2="215"/></g>
+  <rect x="380" y="80" width="130" height="16" fill="#ffffff"/>
+  <rect x="390" y="96" width="110" height="194" fill="#e9ebef"/>
+  <rect x="403" y="112" width="84" height="70" fill="url(#vidrio)"/>
+  <rect x="403" y="198" width="84" height="77" fill="url(#vidrio)"/>
+  <line x1="445" y1="112" x2="445" y2="275" stroke="#fff" stroke-width="3"/>
+  <!-- terraza y piscina -->
+  <rect x="120" y="290" width="420" height="14" fill="#e7e2d6"/>
+  <path d="M150 304 H520 L540 345 H130Z" fill="url(#agua)"/>
+  <path d="M175 318 q20 -6 40 0 t40 0 M300 330 q20 -6 40 0 t40 0 M420 318 q20 -6 40 0" stroke="#bfeaf7" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <!-- asoleadoras -->
+  <g fill="#ffffff" stroke="#d8dde3" stroke-width="2">
+    <path d="M70 360 h70 l18 -22 h10 l-20 30 h-78z"/>
+    <path d="M470 372 h70 l18 -22 h10 l-20 30 h-78z"/>
+  </g>
+  <!-- plantas -->
+  <g fill="#2f6e3a">
+    <path d="M120 300 q-6 -30 6 -46 q4 22 -6 46z M128 300 q4 -34 22 -44 q-6 26 -22 44z M112 300 q-14 -24 -10 -42 q12 18 10 42z"/>
+    <path d="M560 300 q-6 -30 6 -46 q4 22 -6 46z M568 300 q4 -34 22 -44 q-6 26 -22 44z M552 300 q-14 -24 -10 -42 q12 18 10 42z"/>
+  </g>
+</svg>

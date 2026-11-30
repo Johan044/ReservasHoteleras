@@ -40,6 +40,7 @@ app.mount("/css", StaticFiles(directory=FRONTEND / "css"), name="css")
 app.mount("/js", StaticFiles(directory=FRONTEND / "js"), name="js")
 # Bootstrap 5.3.3 copiado en el proyecto: la interfaz funciona sin internet en la sustentacion.
 app.mount("/vendor", StaticFiles(directory=FRONTEND / "vendor"), name="vendor")
+app.mount("/img", StaticFiles(directory=FRONTEND / "img"), name="img")
 
 
 @app.get("/", include_in_schema=False)

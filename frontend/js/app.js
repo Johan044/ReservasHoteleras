@@ -38,6 +38,10 @@ function mostrarSeccion() {
   document.getElementById('alertas').innerHTML = '';
   document.querySelectorAll('.seccion').forEach(s => s.classList.toggle('activa', s.id === 'sec-' + nombre));
   document.querySelectorAll('#menu a').forEach(a => a.classList.toggle('active', a.hash === '#' + nombre));
+  // En celular el menu se cierra al elegir una seccion
+  const menu = document.getElementById('navegacion');
+  if (menu && menu.classList.contains('show')) bootstrap.Collapse.getOrCreateInstance(menu).hide();
+  window.scrollTo(0, 0);
   CARGAR[nombre]().catch(alertaError);
 }
 
@@ -50,7 +54,7 @@ async function cargarInicio() {
     ['Estadías activas', d.estadias_activas],
   ];
   document.getElementById('indicadores').innerHTML = items.map(([t, v]) =>
-    `<div class="col-6 col-md-4 col-xl-3"><div class="card card-body"><div class="text-secondary small">${t}</div><div class="indicador">${v}</div></div></div>`).join('');
+    `<div class="col-6 col-md-4 col-xl-3"><div class="indicador-tarjeta"><div class="indicador-titulo">${t}</div><div class="indicador">${v}</div></div></div>`).join('');
 }
 
 (async function iniciar() {

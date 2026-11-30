@@ -1,3 +1,14 @@
+// Si la pagina se abre con doble clic (file://) no hay servidor: se avisa como
+// abrirla bien en lugar de mostrar errores de red.
+if (location.protocol === 'file:') {
+  document.addEventListener('DOMContentLoaded', () => {
+    const aviso = document.createElement('div');
+    aviso.className = 'aviso-servidor';
+    aviso.innerHTML = 'Esta página necesita el servidor. Ejecute <code>.\\scripts\\iniciar.ps1</code> y abra <strong>http://localhost:8000</strong>.';
+    document.body.prepend(aviso);
+  });
+}
+
 // Cliente de la API REST. Toda la informacion viene de FastAPI (nunca de
 // localStorage ni de datos simulados). Los errores muestran el campo
 // "message" que devuelve la API (incluye los RAISE EXCEPTION de PostgreSQL).
@@ -48,19 +59,18 @@ function fechaHora(v) { return v ? new Date(v).toLocaleString('es-CO', { dateSty
 function esc(v) {
   return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
-const COLOR_ESTADO = {
-  pendiente: 'warning text-dark', confirmada: 'primary', 'en curso': 'success', finalizada: 'secondary',
-  cancelada: 'danger', disponible: 'success', ocupada: 'primary', mantenimiento: 'warning text-dark',
-  activa: 'success',
-};
-function badge(estado) { return `<span class="badge bg-${COLOR_ESTADO[estado] || 'light text-dark'}">${esc(estado)}</span>`; }
+// Etiqueta de color suave por estado (colores en css/styles.css)
+function badge(estado) {
+  const clase = String(estado ?? '').normalize('NFD').replace(/[^a-zA-Z]/g, '').toLowerCase();
+  return `<span class="estado estado-${clase}">${esc(estado)}</span>`;
+}
 
 // Tabla generica: columnas = [{titulo, valor: fila => html}]
 function tablaHTML(filas, columnas) {
   if (!filas.length) return '<p class="text-secondary">Sin registros.</p>';
   const cab = columnas.map(c => `<th>${esc(c.titulo)}</th>`).join('');
   const cuerpo = filas.map(f => '<tr>' + columnas.map(c => `<td>${c.valor(f)}</td>`).join('') + '</tr>').join('');
-  return `<div class="table-responsive"><table class="table table-sm table-hover bg-white"><thead><tr>${cab}</tr></thead><tbody>${cuerpo}</tbody></table></div>`;
+  return `<div class="table-responsive tabla-tarjeta"><table class="table table-hover align-middle mb-0"><thead><tr>${cab}</tr></thead><tbody>${cuerpo}</tbody></table></div>`;
 }
 
 // Tabla a partir de las llaves de un JSON (reportes)

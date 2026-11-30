@@ -3,50 +3,62 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ReservasHoteleras</title>
-  <link href="/vendor/bootstrap.min.css" rel="stylesheet">
-  <link href="/css/styles.css" rel="stylesheet">
+  <title>Mirador Andino · Reservas</title>
+  <link rel="icon" href="img/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Playfair+Display:wght@400;600&display=swap" rel="stylesheet">
+  <link href="vendor/bootstrap.min.css" rel="stylesheet">
+  <link href="css/styles.css" rel="stylesheet">
 </head>
 <body>
-<div class="container-fluid">
-  <div class="row">
-    <!-- Menu lateral: cada enlace indica en data-roles quien lo ve -->
-    <nav class="col-md-3 col-lg-2 sidebar p-3">
-      <div class="d-flex justify-content-between align-items-center mb-3">
-        <div>
-          <div class="fw-semibold">Mirador Andino</div>
-          <div class="small text-secondary" id="sesion-usuario"></div>
-        </div>
-        <button class="btn btn-sm btn-outline-secondary" onclick="cerrarSesion()">Salir</button>
-      </div>
-      <ul class="nav flex-md-column flex-row flex-wrap gap-1" id="menu">
+<!-- Barra superior: cada enlace indica en data-roles quien lo ve -->
+<header class="encabezado sticky-top">
+  <nav class="navbar navbar-expand-xl container py-2">
+    <a class="marca navbar-brand" href="#">
+      <img src="img/logo.svg" alt="" width="40" height="40">
+      <span><span class="marca-1">Mirador</span><span class="marca-2">ANDINO</span></span>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navegacion" aria-label="Menú">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navegacion">
+      <ul class="navbar-nav mx-auto" id="menu">
         <li class="nav-item" data-roles="recepcionista administrador gerente"><a class="nav-link" href="#inicio">Inicio</a></li>
         <li class="nav-item" data-roles="huesped recepcionista administrador gerente"><a class="nav-link" href="#reservas">Reservas</a></li>
         <li class="nav-item" data-roles="huesped recepcionista"><a class="nav-link" href="#nueva">Nueva reserva</a></li>
         <li class="nav-item" data-roles="recepcionista gerente"><a class="nav-link" href="#estadias">Estadías</a></li>
         <li class="nav-item" data-roles="recepcionista administrador gerente"><a class="nav-link" href="#huespedes">Huéspedes</a></li>
         <li class="nav-item" data-roles="huesped recepcionista administrador gerente"><a class="nav-link" href="#habitaciones">Habitaciones</a></li>
-        <li class="nav-item" data-roles="recepcionista administrador gerente"><a class="nav-link" href="#tipos">Tipos y tarifas</a></li>
+        <li class="nav-item" data-roles="recepcionista administrador gerente"><a class="nav-link" href="#tipos">Tarifas</a></li>
         <li class="nav-item" data-roles="recepcionista administrador gerente"><a class="nav-link" href="#servicios">Servicios</a></li>
         <li class="nav-item" data-roles="recepcionista gerente"><a class="nav-link" href="#pagos">Pagos</a></li>
         <li class="nav-item" data-roles="administrador gerente"><a class="nav-link" href="#reportes">Reportes</a></li>
       </ul>
-      <p class="small text-secondary mt-4 mb-0"><a href="/docs" target="_blank">API (Swagger)</a></p>
-    </nav>
+      <div class="d-flex align-items-center gap-3 py-2 py-xl-0">
+        <span class="sesion-usuario text-secondary d-xl-none d-xxl-inline" id="sesion-usuario"></span>
+        <button class="btn btn-accion" onclick="cerrarSesion()">Salir</button>
+      </div>
+    </div>
+  </nav>
+</header>
 
-    <main class="col-md-9 col-lg-10 p-3 p-md-4">
+<div class="container position-relative">
+  <div class="circulo-decorativo" aria-hidden="true"></div>
+  <div class="row position-relative">
+    <main class="col-12 py-4 py-lg-5">
       <div id="alertas"></div>
 
       <!-- INICIO -->
       <section class="seccion" id="sec-inicio">
-        <h1 class="h4 mb-3">Inicio</h1>
+        <h1 class="titulo-seccion">Bienvenido</h1>
+        <p class="text-secondary mb-4">Resumen del hotel en este momento.</p>
         <div class="row g-3" id="indicadores"></div>
       </section>
 
       <!-- RESERVAS -->
       <section class="seccion" id="sec-reservas">
         <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
-          <h1 class="h4 mb-0">Reservas</h1>
+          <h1 class="titulo-seccion mb-0">Reservas</h1>
           <div class="d-flex gap-2">
             <select class="form-select form-select-sm" id="filtro-estado" style="width:auto">
               <option value="">Todos los estados</option><option>pendiente</option><option>confirmada</option>
@@ -60,7 +72,7 @@
 
       <!-- NUEVA RESERVA: un solo formulario en pasos (RNF-08: maximo 4 pantallas) -->
       <section class="seccion" id="sec-nueva">
-        <h1 class="h4 mb-3">Nueva reserva</h1>
+        <h1 class="titulo-seccion">Nueva reserva</h1>
         <form id="form-disponibilidad" class="card card-body mb-3">
           <div class="paso mb-2">Paso 1 y 2 · huésped, fechas y personas</div>
           <div class="row g-2 align-items-end">
@@ -87,7 +99,7 @@
 
       <!-- ESTADIAS -->
       <section class="seccion" id="sec-estadias">
-        <h1 class="h4 mb-3">Estadías</h1>
+        <h1 class="titulo-seccion">Estadías</h1>
         <div id="tabla-estadias"></div>
       </section>
 
@@ -100,7 +112,7 @@
 
       <!-- REPORTES -->
       <section class="seccion" id="sec-reportes">
-        <h1 class="h4 mb-3">Reportes de gerencia</h1>
+        <h1 class="titulo-seccion">Reportes de gerencia</h1>
         <div class="card card-body mb-3">
           <div class="d-flex flex-wrap gap-2 align-items-end">
             <div><label class="form-label">Reporte</label>
@@ -119,6 +131,8 @@
   </div>
 </div>
 
+<footer class="pie">Hotel Mirador Andino · Sistema ReservasHoteleras · <a href="/docs" target="_blank">API (Swagger)</a></footer>
+
 <!-- Modal reutilizable -->
 <div class="modal fade" id="modal" tabindex="-1">
   <div class="modal-dialog modal-lg modal-dialog-scrollable">
@@ -130,12 +144,12 @@
   </div>
 </div>
 
-<script src="/vendor/bootstrap.bundle.min.js"></script>
-<script src="/js/api.js"></script>
-<script src="/js/auth.js"></script>
-<script src="/js/crud.js"></script>
-<script src="/js/reservas.js"></script>
-<script src="/js/reportes.js"></script>
-<script src="/js/app.js"></script>
+<script src="vendor/bootstrap.bundle.min.js"></script>
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/crud.js"></script>
+<script src="js/reservas.js"></script>
+<script src="js/reportes.js"></script>
+<script src="js/app.js"></script>
 </body>
 </html>

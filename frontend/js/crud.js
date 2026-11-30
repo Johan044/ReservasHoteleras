@@ -60,7 +60,7 @@ async function cargarCrud(nombre) {
   }
   cont.innerHTML = `
     <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
-      <h1 class="h4 mb-0">${cfg.titulo}</h1>
+      <h1 class="titulo-seccion mb-0">${cfg.titulo}</h1>
       <div class="d-flex gap-2">
         <input class="form-control form-control-sm" placeholder="Buscar" oninput="filtrarTabla(this)">
         ${escribe ? `<button class="btn btn-sm btn-primary" onclick='editarCrud("${nombre}")'>Nuevo</button>` : ''}
