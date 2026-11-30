@@ -1,0 +1,114 @@
+// ReservasHoteleras - modelo relacional final (generado del catalogo de PostgreSQL).
+// Importar en https://dbdiagram.io para editarlo. Coincide con sql/01_create.sql.
+
+Table huespedes {
+  id_huesped integer [pk, increment]
+  tipo_documento varchar(10) [not null]
+  numero_documento varchar(25) [not null]
+  nombres varchar(100) [not null]
+  apellidos varchar(100) [not null]
+  telefono varchar(25)
+  correo varchar(150) [not null]
+  pais_origen varchar(70) [not null]
+  indexes {
+    (tipo_documento, numero_documento) [unique]
+  }
+}
+
+Table tipos_habitacion {
+  id_tipo integer [pk, increment]
+  nombre varchar(30) [not null, unique]
+  capacidad_maxima integer [not null]
+  tarifa_noche numeric(12,2) [not null]
+}
+
+Table habitaciones {
+  id_habitacion integer [pk, increment]
+  numero varchar(10) [not null, unique]
+  piso integer [not null]
+  id_tipo integer [not null, ref: > tipos_habitacion.id_tipo]
+  estado varchar(15) [not null]
+}
+
+Table reservas {
+  id_reserva integer [pk, increment]
+  id_huesped integer [not null, ref: > huespedes.id_huesped]
+  fecha_creacion timestamptz [not null]
+  fecha_entrada date [not null]
+  fecha_salida date [not null]
+  cantidad_personas integer [not null]
+  estado varchar(15) [not null]
+  motivo_cancelacion text
+  fecha_cancelacion timestamptz
+  total_noches numeric(14,2) [not null]
+}
+
+Table reserva_habitaciones {
+  id_reserva integer [ref: > reservas.id_reserva]
+  id_habitacion integer [ref: > habitaciones.id_habitacion]
+  tarifa_aplicada numeric(12,2) [not null]
+  indexes {
+    (id_reserva, id_habitacion) [pk]
+  }
+}
+
+Table estadias {
+  id_estadia integer [pk, increment]
+  id_reserva integer [not null, unique, ref: - reservas.id_reserva]
+  fecha_checkin timestamptz [not null]
+  fecha_checkout timestamptz
+}
+
+Table servicios_adicionales {
+  id_servicio integer [pk, increment]
+  nombre varchar(80) [not null, unique]
+  categoria varchar(50) [not null]
+  precio numeric(12,2) [not null]
+}
+
+Table consumos {
+  id_consumo integer [pk, increment]
+  id_estadia integer [not null, ref: > estadias.id_estadia]
+  id_servicio integer [not null, ref: > servicios_adicionales.id_servicio]
+  fecha timestamptz [not null]
+  cantidad integer [not null]
+  precio_unitario numeric(12,2) [not null]
+}
+
+Table pagos {
+  id_pago integer [pk, increment]
+  id_reserva integer [not null, ref: > reservas.id_reserva]
+  fecha timestamptz [not null]
+  valor numeric(14,2) [not null]
+  medio varchar(20) [not null]
+  concepto varchar(20) [not null]
+}
+
+Table facturas {
+  id_factura integer [pk, increment]
+  id_estadia integer [not null, unique, ref: - estadias.id_estadia]
+  fecha_emision timestamptz [not null]
+  subtotal_noches numeric(14,2) [not null]
+  subtotal_consumos numeric(14,2) [not null]
+  total numeric(14,2) [not null]
+  pagos_aplicados numeric(14,2) [not null]
+  saldo numeric(14,2) [not null]
+}
+
+Table historial_estado_reserva {
+  id_historial integer [pk, increment]
+  id_reserva integer [not null, ref: > reservas.id_reserva]
+  estado_anterior varchar(15)
+  estado_nuevo varchar(15) [not null]
+  fecha timestamptz [not null]
+  usuario_bd text [not null]
+}
+
+Table usuarios_app {
+  id_usuario integer [pk, increment]
+  usuario varchar(40) [not null, unique]
+  hash_contrasena text [not null]
+  rol varchar(20) [not null]
+  id_huesped integer [unique, ref: - huespedes.id_huesped]
+  activo boolean [not null]
+}
