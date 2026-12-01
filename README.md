@@ -253,7 +253,7 @@ ReservasHoteleras/
   postman/         colección de Postman
   scripts/         instalar_bd.ps1, iniciar.ps1, backup.ps1, restore.ps1
   docs/
-    informe_final.md, matriz_cumplimiento.md, guia_sustentacion.md
+    informe_final.md, matriz_cumplimiento.md
     diagrama_er.png, diagrama_er.pdf, modelo_relacional.dbml
     evidencias/    salidas de pruebas y capturas de la interfaz
     fuentes/       documentos y scripts de las entregas anteriores
