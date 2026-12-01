@@ -17,6 +17,9 @@ log = logging.getLogger("reservas")
 SQLSTATE_HTTP = {
     "23505": (409, "Violación de UNIQUE"),
     "23503": (409, "Violación de llave foránea"),
+    # PostgreSQL 18 reporta ON DELETE RESTRICT con su propio codigo (restrict_violation);
+    # PostgreSQL 16 lo reportaba como 23503. Se tratan igual.
+    "23001": (409, "Violación de llave foránea"),
     "23514": (409, "Violación de CHECK"),
     "23502": (409, "Violación de NOT NULL"),
     "40P01": (409, "Bloqueo mutuo (deadlock)"),
@@ -58,6 +61,7 @@ MENSAJES_RESTRICCION = {
 GENERICOS = {
     "23505": "Ya existe un registro con ese valor único",
     "23503": "La operación viola una llave foránea: el registro relacionado no existe o tiene registros que dependen de él",
+    "23001": "No se puede eliminar: tiene registros que dependen de él",
     "23514": "Un valor no cumple una restricción CHECK",
     "23502": "Falta un dato obligatorio",
 }
@@ -69,6 +73,8 @@ def mensaje_postgres(exc: psycopg.Error, metodo: str = "") -> str:
     estado, restriccion = diag.sqlstate, diag.constraint_name
     if estado in GENERICOS:
         base = MENSAJES_RESTRICCION.get(restriccion) or GENERICOS[estado]
+        if estado == "23001":
+            base = "No se puede eliminar: tiene registros que dependen de él (ON DELETE RESTRICT)"
         if estado == "23503":
             base = (f"No se puede eliminar: hay registros en {diag.table_name} que dependen de él (ON DELETE RESTRICT)"
                     if metodo == "DELETE" else "El registro relacionado no existe (llave foránea)")
@@ -82,6 +88,9 @@ def registrar_manejadores(app: FastAPI) -> None:
     @app.exception_handler(psycopg.Error)
     async def error_postgres(request: Request, exc: psycopg.Error):
         estado = exc.diag.sqlstate
+        if estado not in SQLSTATE_HTTP and estado and estado.startswith("23"):
+            estado_http = (409, "Violación de restricción")    # cualquier otra restriccion de integridad
+            return respuesta(*estado_http, exc.diag.message_primary or "Violación de una restricción", request)
         if estado in SQLSTATE_HTTP:
             status, error = SQLSTATE_HTTP[estado]
             return respuesta(status, error, mensaje_postgres(exc, request.method), request)
