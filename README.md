@@ -253,7 +253,7 @@ ReservasHoteleras/
   postman/         colección de Postman
   scripts/         instalar_bd.ps1, iniciar.ps1, backup.ps1, restore.ps1
   docs/
-    informe_final.md, matriz_cumplimiento.md, guia_sustentacion.md, plan_commits.md
+    informe_final.md, matriz_cumplimiento.md, guia_sustentacion.md
     diagrama_er.png, diagrama_er.pdf, modelo_relacional.dbml
     evidencias/    salidas de pruebas y capturas de la interfaz
     fuentes/       documentos y scripts de las entregas anteriores
@@ -261,10 +261,10 @@ ReservasHoteleras/
 
 ## Integrantes del grupo
 
-| Integrante | Código | Rol propuesto |
+| Integrante | Código | Aportes en el repositorio |
 |---|---|---|
-| Juan David Pulido Rodríguez | 20202020063 | Por confirmar |
-| Nicolás David Murillo Guerrero | 20202020080 | Por confirmar |
-| Johan Sebastián Gutiérrez Pérez | 20211020098 | Por confirmar |
+| Juan David Pulido Rodríguez | 20202020063 | Pruebas SQL (restricciones, triggers, procedimientos, rollback, concurrencia y rendimiento) y diagrama ER |
+| Nicolás David Murillo Guerrero | 20202020080 | Scripts de instalación y respaldo, pruebas Pytest, colección de Postman, evidencias y documentos de entregas anteriores |
+| Johan Sebastián Gutiérrez Pérez | 20211020098 | Base de datos, API, interfaz e informe final |
 
-El equipo debe confirmar la distribución de responsabilidades antes de la entrega. Una propuesta, para discutir, está en [docs/plan_commits.md](docs/plan_commits.md): una persona a cargo de la base de datos (scripts 01 a 06 y pruebas SQL), otra de la interfaz y de las pruebas en Windows y en navegadores, y otra de la API, las pruebas Pytest y la documentación. Todos deben poder explicar el proyecto completo, porque en la sustentación las preguntas son individuales.
+Todos los integrantes conocen el proyecto completo, porque en la sustentación las preguntas son individuales.
